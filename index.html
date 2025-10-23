@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>루루의 헬스장</title>
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            margin: 0;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            aspect-ratio: 16/9;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .workout-form {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px 0;  /* 상하 패딩만 유지 */
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;  /* 패딩이 width에 포함되도록 설정 */
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            padding: 0 20px;  /* 좌우 20px 패딩 추가 */
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;  /* padding이 width에 포함되도록 설정 */
+        }
+
+        .timer-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .reset-button-container {
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 10px;
+            margin-bottom: 10px;
+        }
+
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            width: 100%;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+
+        .timer-controls button {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 5px;
+        }
+
+        .timer-btn.start {
+            background: linear-gradient(45deg, #ffc988, #ff9f45);
+        }
+
+        .timer-btn.pause {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .timer-btn.rest {
+            background: linear-gradient(45deg, #2193b0, #6dd5ed);
+        }
+
+        .timer-btn.reset {
+            background: linear-gradient(45deg, #ff512f, #dd2476);
+        }
+
+        .time-records {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .sets-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 0 20px;  /* 좌우 여백 추가 */
+        }
+
+        .set-input {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .weight-unit-container {
+            width: 100%;
+        }
+
+        .weight-unit-container input {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .unit-selector {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 5px;
+            color: white;
+        }
+
+        .set-input {
+            flex: 1;
+        }
+
+        .weight-unit-container {
+            display: flex;
+            gap: 5px;
+        }
+
+        .reps-unit-container {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .reps-unit {
+            color: white;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .weight-unit-container input {
+            flex: 1;
+            height: 38px;
+        }
+
+        input[type="number"].reps {
+            height: 38px;
+            width: 100%;
+        }
+
+        .unit-selector {
+            width: 60px;
+            height: 38px;
+            padding: 0 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 5px;
+            color: white;
+        }
+
+        .unit-selector option {
+            background: #764ba2;
+            color: white;
+        }
+
+        .set-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 0 20px;  /* 버튼들도 같은 여백 적용 */
+        }
+
+        .add-set-btn {
+            flex: 1;
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+        }
+
+        .remove-set-btn {
+            width: auto;
+            padding: 8px 12px;
+            background: linear-gradient(45deg, #ff512f, #dd2476);
+            opacity: 0.8;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            min-width: max-content;
+            align-self: flex-end;
+        }
+
+        .records {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            margin-top: 20px;
+        }
+
+        .workout-summary {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .workout-summary.highlight {
+            background: rgba(255, 215, 0, 0.15);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+            transform: scale(1.01);
+        }
+
+        .summary-content {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+
+        .copy-btn {
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .record-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .delete-btn {
+            background: linear-gradient(45deg, #ff512f, #dd2476);
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+
+        .sets-list {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .set-record {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 5px 0;
+            border-radius: 5px;
+        }
+
+        .record-memo {
+            font-style: italic;
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .timer-btn.small {
+            padding: 5px 8px;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        input[type="date"] {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 5px;
+            padding: 8px;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .sets-container {
+                flex-direction: row;
+            }
+
+            .set-input {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .weight-unit-container input,
+            .reps-unit-container input {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .timer-btn {
+                white-space: nowrap;
+                min-width: max-content;
+                padding: 12px 8px;
+                font-size: 0.95rem;
+            }
+
+            .remove-set-btn {
+                white-space: nowrap;
+                min-width: max-content;
+                width: auto;
+                font-size: 0.85rem;
+                padding: 8px 12px;
+            }
+
+            .records-header h2 {
+                white-space: nowrap;
+                font-size: 1.4rem;
+            }
+
+            .date-selector button {
+                white-space: nowrap;
+                min-width: max-content;
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+
+            .date-selector button.small-danger {
+                font-size: 0.6rem;
+                padding: 2px 4px;
+                opacity: 1;
+                background: #e63946;
+                line-height: 1.1;
+                white-space: pre-line;
+                height: auto;
+                color: #fff;
+                font-weight: normal;
+            }
+
+            .date-selector button.small-normal {
+                font-size: 0.7rem;
+                padding: 4px 8px;
+            }
+
+            .time-records {
+                gap: 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏋️‍♀️ 루루의 헬스장</h1>
+        
+        <div class="workout-form">
+            <div class="form-group">
+                <label for="exercise">운동 이름</label>
+                <input type="text" id="exercise" placeholder="운동 이름을 입력하세요" class="custom-input">
+            </div>
+            
+            <div class="timer-section">
+                <div class="reset-button-container">
+                    <button onclick="resetTimer()" class="timer-btn small reset">타이머 리셋</button>
+                </div>
+                <div class="timer-display">
+                    <span id="minutes">00</span>:<span id="seconds">00</span>
+                </div>
+                <div class="timer-controls">
+                    <button onclick="startWorkoutTimer()" class="timer-btn start" id="startTimerBtn">운동시작</button>
+                    <button onclick="pauseTimer()" class="timer-btn pause" id="pauseTimerBtn">일시정지</button>
+                    <button onclick="startRestTimer()" class="timer-btn rest" id="restTimerBtn">휴식시작</button>
+                </div>
+                <div class="time-records">
+                    <div>운동 시간: <span id="workoutTime">00:00</span></div>
+                    <div>휴식 시간: <span id="restTime">00:00</span></div>
+                </div>
+            </div>
+
+            <div id="sets">
+                <div class="sets-container">
+                    <div class="set-input">
+                        <label>1세트 무게</label>
+                        <div class="weight-unit-container">
+                            <input type="number" class="weight" min="0">
+                            <select class="unit-selector">
+                                <option value="kg">kg</option>
+                                <option value="lb">lb</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="set-input">
+                        <label>횟수</label>
+                        <div class="reps-unit-container">
+                            <input type="number" class="reps" min="1">
+                            <span class="reps-unit">회</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="set-buttons">
+                <button onclick="addSet()" class="add-set-btn">세트추가 +</button>
+                <button onclick="removeSet()" class="remove-set-btn" id="removeSetBtn" disabled>세트 삭제</button>
+            </div>
+            <div style="padding: 0 20px;">
+                <button onclick="saveWorkout()" style="width: 100%; margin-top: 10px;">운동 기록 저장</button>
+            </div>
+        </div>
+
+        <div class="records">
+            <div class="records-header">
+                <h2>운동 기록</h2>
+                <div class="date-selector">
+                    <input type="date" id="recordDate" onchange="filterRecordsByDate(this.value)">
+                    <button onclick="clearWorkoutRecords()" style="font-size: 0.5rem; padding: 4px 3px; color: white; background: #dc3545; white-space: pre-line; line-height: 1.3; min-height: 28px;">이 날짜의&#10;기록 삭제</button>
+                </div>
+            </div>
+            <div id="workout-records"></div>
+        </div>
+
+
+        <div class="workout-summary" id="workout-summary">
+            <h2>✅ 오늘의 운동 정리 ✅</h2>
+            <div id="summary-content" class="summary-content"></div>
+            <button onclick="copyWorkoutSummary()" class="copy-btn">복사하기</button>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval;
+        let workoutSeconds = 0;
+        let restSeconds = 0;
+        let isWorkout = true;
+        let isPaused = false;
+
+        function updateTimer(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        function startWorkoutTimer() {
+            clearInterval(timerInterval);
+            isWorkout = true;
+            document.getElementById('startTimerBtn').disabled = true;
+            document.getElementById('restTimerBtn').disabled = false;
+            
+            timerInterval = setInterval(() => {
+                workoutSeconds++;
+                updateTimer(workoutSeconds);
+                document.getElementById('workoutTime').textContent = 
+                    `${String(Math.floor(workoutSeconds/60)).padStart(2, '0')}:${String(workoutSeconds%60).padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function startRestTimer() {
+            clearInterval(timerInterval);
+            isWorkout = false;
+            document.getElementById('startTimerBtn').disabled = false;
+            document.getElementById('restTimerBtn').disabled = true;
+            
+            timerInterval = setInterval(() => {
+                restSeconds++;
+                updateTimer(restSeconds);
+                document.getElementById('restTime').textContent = 
+                    `${String(Math.floor(restSeconds/60)).padStart(2, '0')}:${String(restSeconds%60).padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!timerInterval) return;
+            
+            if (isPaused) {
+                if (isWorkout) {
+                    startWorkoutTimer();
+                } else {
+                    startRestTimer();
+                }
+                document.getElementById('pauseTimerBtn').textContent = '일시정지';
+            } else {
+                clearInterval(timerInterval);
+                document.getElementById('pauseTimerBtn').textContent = '재개';
+            }
+            isPaused = !isPaused;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            workoutSeconds = 0;
+            restSeconds = 0;
+            updateTimer(0);
+            document.getElementById('workoutTime').textContent = '00:00';
+            document.getElementById('restTime').textContent = '00:00';
+            document.getElementById('startTimerBtn').disabled = false;
+            document.getElementById('restTimerBtn').disabled = false;
+            document.getElementById('pauseTimerBtn').textContent = '일시정지';
+            isPaused = false;
+        }
+
+        function addSet() {
+            const setsContainer = document.getElementById('sets');
+            const setCount = setsContainer.children.length + 1;
+            
+            const newSet = document.createElement('div');
+            newSet.className = 'sets-container';
+            newSet.innerHTML = `
+                <div class="set-input">
+                    <label>${setCount}세트 무게</label>
+                    <div class="weight-unit-container">
+                        <input type="number" class="weight" min="0">
+                        <select class="unit-selector">
+                            <option value="kg">kg</option>
+                            <option value="lb">lb</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="set-input">
+                    <label>횟수</label>
+                    <div class="reps-unit-container">
+                        <input type="number" class="reps" min="1">
+                        <span class="reps-unit">회</span>
+                    </div>
+                </div>
+            `;
+            
+            setsContainer.appendChild(newSet);
+            updateRemoveSetButton();
+        }
+
+        function removeSet() {
+            const setsContainer = document.getElementById('sets');
+            if (setsContainer.children.length > 1) {
+                setsContainer.removeChild(setsContainer.lastChild);
+                updateRemoveSetButton();
+            }
+        }
+
+        function updateRemoveSetButton() {
+            const setsContainer = document.getElementById('sets');
+            const removeSetBtn = document.getElementById('removeSetBtn');
+            removeSetBtn.disabled = setsContainer.children.length <= 1;
+        }
+
+        function saveWorkout() {
+            const exercise = document.getElementById('exercise').value;
+            if (!exercise) {
+                alert('운동 이름을 입력해주세요!');
+                return;
+            }
+
+            const sets = [];
+            const containers = document.querySelectorAll('.sets-container');
+            
+            for (let container of containers) {
+                const weight = container.querySelector('.weight').value;
+                const reps = container.querySelector('.reps').value;
+                const unit = container.querySelector('.unit-selector').value;
+                
+                if (!weight || !reps) {
+                    alert('모든 세트의 무게와 횟수를 입력해주세요!');
+                    return;
+                }
+
+                sets.push({ weight, reps, unit });
+            }
+
+            const memo = prompt('✏️ 운동 메모를 입력해주세요 (선택사항)');
+            
+            const now = new Date();
+            const record = {
+                exercise,
+                sets,
+                workoutTime: document.getElementById('workoutTime').textContent,
+                restTime: document.getElementById('restTime').textContent,
+                memo: memo || '',
+                date: now.toISOString(),
+                displayDate: now.toLocaleString('ko-KR', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                })
+            };
+
+            saveToLocalStorage(record);
+            addRecordToDisplay(record);
+            updateWorkoutSummary();
+            
+            // 운동 정리 섹션으로 자동 스크롤
+            const summarySection = document.getElementById('workout-summary');
+            summarySection.scrollIntoView({ behavior: 'smooth' });
+            summarySection.classList.add('highlight');
+            setTimeout(() => {
+                summarySection.classList.remove('highlight');
+            }, 3000);
+            
+            resetForm();
+        }
+
+        function saveToLocalStorage(record) {
+            const records = JSON.parse(localStorage.getItem('workoutRecords') || '[]');
+            records.push(record);
+            localStorage.setItem('workoutRecords', JSON.stringify(records));
+            console.log('Saved records:', records); // 디버깅용
+        }
+
+        function addRecordToDisplay(record) {
+            const recordsContainer = document.getElementById('workout-records');
+            const recordElement = document.createElement('div');
+            recordElement.className = 'record-item';
+
+            let setsHtml = record.sets.map((set, index) => 
+                `<div class="set-record">
+                    <span>${index + 1}세트:</span>
+                    <span>${set.weight}${set.unit} x ${set.reps}회</span>
+                </div>`
+            ).join('');
+
+            recordElement.setAttribute('data-exercise', record.exercise);
+            recordElement.setAttribute('data-date', record.displayDate);
+
+            recordElement.innerHTML = `
+                <div class="record-header">
+                    <h3>${record.exercise}</h3>
+                    <button onclick="deleteRecord(this)" class="delete-btn">삭제</button>
+                </div>
+                <div class="sets-list">
+                    ${setsHtml}
+                </div>
+                <div class="time-records">
+                    <span>⏱️ 운동시간: ${record.workoutTime}</span>
+                    <span>휴식시간: ${record.restTime}</span>
+                </div>
+                ${record.memo ? `<div class="record-memo">✏️ ${record.memo}</div>` : ''}
+                <small>${record.displayDate}</small>
+            `;
+
+            recordsContainer.appendChild(recordElement);
+        }
+
+        function resetForm() {
+            document.getElementById('exercise').value = '';
+            document.getElementById('sets').innerHTML = `
+                <div class="sets-container">
+                    <div class="set-input">
+                        <label>1세트 무게</label>
+                        <div class="weight-unit-container">
+                            <input type="number" class="weight" min="0">
+                            <select class="unit-selector">
+                                <option value="kg">kg</option>
+                                <option value="lb">lb</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="set-input">
+                        <label>횟수</label>
+                        <div class="reps-unit-container">
+                            <input type="number" class="reps" min="1">
+                            <span class="reps-unit">회</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            updateRemoveSetButton();
+            resetTimer();
+        }
+
+        function filterRecordsByDate(date) {
+            // localStorage에서 현재 저장된 기록 가져오기
+            const records = JSON.parse(localStorage.getItem('workoutRecords') || '[]');
+            
+            // 선택한 날짜의 시작과 끝 설정
+            const selectedDate = new Date(date);
+            selectedDate.setHours(0, 0, 0, 0);
+            const nextDate = new Date(selectedDate);
+            nextDate.setDate(nextDate.getDate() + 1);
+            
+            // 선택한 날짜의 기록만 필터링
+            const filteredRecords = records.filter(record => {
+                const recordDate = new Date(record.date);
+                return recordDate >= selectedDate && recordDate < nextDate;
+            });
+            
+            // 화면 초기화 후 필터링된 기록 표시
+            const recordsContainer = document.getElementById('workout-records');
+            recordsContainer.innerHTML = '';
+            
+            // 시간순으로 정렬 (최신순)
+            filteredRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
+            filteredRecords.forEach(record => addRecordToDisplay(record));
+        }
+
+        function deleteRecord(button) {
+            const recordElement = button.closest('.record-item');
+            const recordTitle = recordElement.querySelector('h3').textContent;
+            const recordDate = recordElement.querySelector('small').textContent;
+            
+            if (confirm(`"${recordTitle}" 운동 기록을 정말로 삭제하시겠습니까?`)) {
+                let records = JSON.parse(localStorage.getItem('workoutRecords') || '[]');
+                
+                const updatedRecords = records.filter(record => {
+                    const matchExercise = record.exercise === recordTitle;
+                    const matchDate = record.displayDate === recordDate;
+                    
+                    if(matchExercise && matchDate) {
+                        console.log('Found record to delete:', record);
+                        return false; // 이 기록을 삭제
+                    }
+                    return true; // 이 기록을 유지
+                });
+                
+                console.log('삭제 후:', updatedRecords);
+                
+                // 변경된 내용이 있는 경우에만 업데이트
+                if (records.length !== updatedRecords.length) {
+                    console.log('Deleting record:', { title: recordTitle, date: recordDate });
+                    
+                    // localStorage 업데이트
+                    localStorage.setItem('workoutRecords', JSON.stringify(updatedRecords));
+                    
+                    // DOM에서 직접 요소 제거
+                    recordElement.remove();
+                    
+                    // 운동 정리 섹션 업데이트
+                    updateWorkoutSummary();
+                    
+                    alert('운동 기록이 삭제되었습니다.');
+                } else {
+                    alert('삭제할 기록을 찾을 수 없습니다.');
+                    console.log('Record not found:', {
+                        searching: { title: recordTitle, date: recordDate },
+                        currentRecords: records
+                    });
+                }
+            }
+        }
+
+        function showAllRecords() {
+            // localStorage에서 현재 저장된 기록 가져오기
+            let records = JSON.parse(localStorage.getItem('workoutRecords') || '[]');
+            
+            // 화면 초기화
+            const recordsContainer = document.getElementById('workout-records');
+            recordsContainer.innerHTML = '';
+            
+            // 날짜순으로 정렬 (최신순)
+            records.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // 정렬된 기록 표시
+            records.forEach(record => addRecordToDisplay(record));
+            
+            // 날짜 필터 초기화
+            document.getElementById('recordDate').value = '';
+        }
+
+        // 선택한 날짜의 운동 기록 초기화 함수
+        function clearWorkoutRecords() {
+            const selectedDate = document.getElementById('recordDate').value;
+            
+            if (!selectedDate) {
+                if (!confirm('날짜를 선택하지 않으셨습니다. 모든 운동 기록을 초기화하시겠습니까?')) {
+                    return;
+                }
+                // 모든 기록 삭제
+                localStorage.removeItem('workoutRecords');
+                location.reload();
+                return;
+            }
+
+            if (confirm(`${selectedDate} 날짜의 모든 운동 기록을 삭제하시겠습니까?`)) {
+                let records = JSON.parse(localStorage.getItem('workoutRecords') || '[]');
+                
+                // 선택한 날짜의 시작과 끝 설정
+                const targetDate = new Date(selectedDate);
+                targetDate.setHours(0, 0, 0, 0);
+                const nextDate = new Date(targetDate);
+                nextDate.setDate(nextDate.getDate() + 1);
+
+                // 선택한 날짜의 기록만 제외하고 나머지는 유지
+                const updatedRecords = records.filter(record => {
+                    const recordDate = new Date(record.date);
+                    return !(recordDate >= targetDate && recordDate < nextDate);
+                });
+
+                // localStorage 업데이트
+                localStorage.setItem('workoutRecords', JSON.stringify(updatedRecords));
+                
+                // 화면 새로고침
+                location.reload();
+            }
+        }
+
+        // 페이지 로드 시 저장된 기록 표시
+        window.onload = function() {
+            // 기존 기록 로드
+            const records = JSON.parse(localStorage.getItem('workoutRecords') || '[]');
+            
+            // 오늘 날짜를 date input의 기본값으로 설정
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('recordDate').value = today;
+            // 페이지 로드시 운동 정리 업데이트
+            updateWorkoutSummary();
+        };
+
+        function updateWorkoutSummary() {
+            // 모든 이전 내용을 지우고 시작
+            document.getElementById('summary-content').textContent = '';
+            const records = JSON.parse(localStorage.getItem('workoutRecords') || '[]');
+            const today = new Date().toISOString().split('T')[0];  // YYYY-MM-DD
+            let todayRecords = records.filter(record => {
+                // ISO 문자열에서 날짜 부분만 추출
+                const recordDate = record.date.split('T')[0];
+                console.log('Record date:', recordDate, 'Today:', today);
+                return recordDate === today;
+            });
+                // 시간순으로 정렬 (오래된 순)
+            todayRecords = todayRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            // 번호 이모지를 위해 순서 유지
+            const recordsInOrder = [...todayRecords];
+
+            if (todayRecords.length === 0) {
+                document.getElementById('summary-content').textContent = '오늘 기록된 운동이 없습니다.';
+                return;
+            }
+
+            let summaryText = '';
+            recordsInOrder.forEach((record, index) => {
+                const numberEmoji = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'][index] || '⭐';
+                
+                summaryText += `${numberEmoji} ${record.exercise} (운동시간: ${record.workoutTime}, 휴식시간: ${record.restTime})\n   `;
+                summaryText += record.sets.map(set => 
+                    `${set.weight}${set.unit} × ${set.reps}회`
+                ).join(', ');
+                if (record.memo) {
+                    summaryText += `\n   📝 ${record.memo}`;
+                }
+                summaryText += '\n\n';
+            });
+
+            document.getElementById('summary-content').textContent = summaryText.trim();
+        }
+
+        function copyWorkoutSummary() {
+            const summaryText = document.getElementById('summary-content').textContent;
+            navigator.clipboard.writeText(summaryText)
+                .then(() => {
+                    const copyBtn = document.querySelector('.copy-btn');
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = '복사 완료! ✅';
+                    setTimeout(() => {
+                        copyBtn.textContent = originalText;
+                    }, 2000);
+                })
+                .catch(err => {
+                    console.error('복사 중 오류 발생:', err);
+                    alert('복사 중 오류가 발생했습니다.');
+                });
+        }
+
+    </script>
+</body>
+</html>
